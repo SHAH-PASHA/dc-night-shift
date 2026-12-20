@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC Night Shift — Linux Escape Room</title>
+<meta name="claude:search" content="A browser game that teaches Linux troubleshooting through 50 data-center incidents, from easy to advanced. The player types real commands into a dark, realistic terminal to find files, search logs, fix permissions, restart services, repair networking, read hardware health and recover servers. Similar to a Linux escape room, wargame or CTF for beginners and sysadmin learners.">
+<meta name="description" content="Free browser game: learn real Linux troubleshooting by fixing 50 data-center incidents, from easy to advanced.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5/700.css">
+<style>
+:root{
+  --bg:#070a0e;--panel:#0e141b;--panel2:#131b24;--line:#1f2b38;--text:#d9e2ec;--dim:#7f8d9c;
+  --green:#3ee08f;--amber:#ffb547;--red:#ff6161;--cyan:#5cc8ff;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{background:radial-gradient(1100px 560px at 85% -10%,rgba(62,224,143,.07),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(92,200,255,.06),transparent 60%),var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:1280px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:11px;background:#0d1712;border:1px solid var(--line);display:grid;place-items:center}
+.title h1{font-size:18px;letter-spacing:.16em;margin:0;font-weight:700}
+.title p{margin:2px 0 0;color:var(--dim);font-size:13px}
+.hud{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-family:var(--mono);font-size:12px;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--dim);display:flex;gap:8px;align-items:center;white-space:nowrap}
+.led{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 1.4s infinite}
+.led.ok{background:var(--green);box-shadow:0 0 10px var(--green);animation:none}
+@keyframes blink{50%{opacity:.25}}
+.progress{width:110px;height:6px;background:#17212b;border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .6s}
+main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start}
+aside{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.lvl-tag{font-family:var(--mono);font-size:11px;color:var(--amber);letter-spacing:.12em;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tier{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;padding:2px 7px;border-radius:5px;border:1px solid}
+.t-easy{color:var(--green);border-color:rgba(62,224,143,.45);background:rgba(62,224,143,.08)}
+.t-intermediate{color:var(--amber);border-color:rgba(255,181,71,.45);background:rgba(255,181,71,.08)}
+.t-advanced{color:var(--red);border-color:rgba(255,97,97,.45);background:rgba(255,97,97,.08)}
+.card h2{margin:8px 0 8px;font-size:21px;line-height:1.2}
+.story{color:var(--dim);font-size:14px;line-height:1.55;margin:0 0 12px}
+.objective{border-left:3px solid var(--green);background:rgba(62,224,143,.06);padding:10px 12px;border-radius:0 8px 8px 0;font-size:14px;line-height:1.45}
+.objective b{display:block;font-size:11px;letter-spacing:.12em;color:var(--green);margin-bottom:4px;font-family:var(--mono);font-weight:400}
+.learn{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--cyan);white-space:nowrap}
+.btns{display:flex;gap:8px;margin-top:14px}
+button{font-family:var(--sans);cursor:pointer}
+.btn{flex:1;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:13px;font-weight:500;min-height:42px}
+.btn:hover{border-color:#34485b}
+.btn:focus-visible,.levels button:focus-visible,.keybar button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.btn.primary{background:var(--green);color:#03150b;border-color:transparent;font-weight:700}
+.btn.primary:hover{filter:brightness(1.08)}
+.small-h{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--dim);margin:0 0 10px}
+.levels-card{max-height:calc(100vh - 470px);min-height:220px;overflow-y:auto}
+.levels{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.levels .grp{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);padding:12px 4px 6px;display:flex;justify-content:space-between}
+.levels .grp:first-child{padding-top:0}
+.levels button{width:100%;display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text);font-size:13.5px;text-align:left}
+.levels button:hover:not(:disabled){background:var(--panel2)}
+.levels button.cur{border-color:var(--line);background:var(--panel2)}
+.levels button:disabled{color:#4b5866;cursor:not-allowed}
+.levels .st{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-family:var(--mono);border:1px solid var(--line);flex:none}
+.levels .done .st{background:rgba(62,224,143,.14);color:var(--green);border-color:rgba(62,224,143,.4)}
+.levels .cur .st{color:var(--amber);border-color:rgba(255,181,71,.55)}
+.levels .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* terminal */
+.term{display:flex;flex-direction:column;background:#04070a;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#0a1016;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--dim)}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%}
+.dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.term-bar .host{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen{height:calc(100vh - 150px);min-height:440px;overflow-y:auto;padding:14px 16px 10px;font-family:var(--mono);font-size:14px;line-height:1.55;cursor:text;tab-size:8;-webkit-overflow-scrolling:touch}
+.out{white-space:pre-wrap;word-break:break-word}
+.err{color:var(--red)}.tip{color:var(--amber)}.dim{color:var(--dim)}.ok{color:var(--green)}.sys{color:var(--cyan)}
+.c-dir{color:var(--cyan);font-weight:700}.c-exe{color:var(--green);font-weight:700}.c-lnk{color:#c79bff;font-weight:700}.c-hit{color:#ff7070;font-weight:700}.c-hot{color:var(--red);font-weight:700}
+.banner{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:6px 0 10px;background:rgba(92,200,255,.045);white-space:normal}
+.banner .tag{font-size:11px;letter-spacing:.14em;color:var(--amber)}
+.banner .t{display:block;font-size:16px;font-weight:700;margin:4px 0 6px;color:#fff}
+.banner p{margin:0 0 8px;color:#aab6c3}
+.banner .obj{color:var(--green)}
+.reward{border:1px solid rgba(62,224,143,.45);background:rgba(62,224,143,.08);border-radius:10px;padding:10px 12px;margin:6px 0;color:var(--green)}
+.win{border:1px solid rgba(255,181,71,.5);background:rgba(255,181,71,.08);border-radius:10px;padding:12px 14px;margin:8px 0;white-space:normal}
+.win b{color:var(--amber)}
+.inline{display:flex;align-items:baseline}
+.prompt{color:var(--green);white-space:pre;flex:none}.prompt .p{color:var(--cyan)}
+#cmd{flex:1;min-width:40px;background:transparent;border:0;outline:0;color:var(--text);font:inherit;caret-color:var(--green);padding:0 0 0 8px}
+.keybar{display:none;gap:6px;padding:8px;border-top:1px solid var(--line);background:#0a1016;overflow-x:auto}
+.keybar button{flex:none;min-width:44px;min-height:40px;padding:8px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-family:var(--mono);font-size:13px}
+.keybar button.k-hint{color:var(--amber)}
+.keybar button.k-enter{color:var(--green)}
+@media (pointer:coarse){.keybar{display:flex}}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:4px 0 10px}
+footer a{color:var(--cyan);text-decoration:none}
+/* overlays */
+.overlay{position:fixed;inset:0;background:rgba(3,6,9,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay.show{display:flex}
+.modal{max-width:580px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 30px 90px rgba(0,0,0,.6);max-height:92vh;overflow:auto}
+.modal h2{margin:8px 0 10px;font-size:27px;line-height:1.15}
+.modal p{color:var(--dim);line-height:1.55;margin:0 0 12px;font-size:15px}
+.how{display:grid;gap:10px;margin:16px 0 18px}
+.how div{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.how code,.modal code{font-family:var(--mono);color:var(--green);background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:13px}
+.num{font-family:var(--mono);color:var(--amber);flex:none;width:18px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.tiers div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px;color:var(--dim);line-height:1.4}
+.tiers b{display:block;font-size:15px;margin-bottom:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-family:var(--mono)}
+.stat span{font-size:11px;color:var(--dim);letter-spacing:.08em}
+.fine{font-size:12px;color:#5d6b79;margin:16px 0 0;text-align:center}
+.mt{margin-top:10px}
+#pickModal .levels{margin-top:6px}
+.pickhead{position:sticky;top:-26px;margin:-26px -26px 0;padding:22px 26px 10px;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
+@media (max-width:860px){.pickhead{top:-20px;margin:-20px -20px 0;padding:18px 20px 10px}}
+@media (max-width:860px){
+  #app{padding:10px;gap:10px}
+  main{grid-template-columns:1fr}
+  .levels-card{display:none}
+  .card{padding:14px}
+  .card h2{font-size:18px}
+  .story{font-size:13.5px;margin-bottom:10px}
+  .btns{margin-top:10px}
+  #screen{height:62vh;height:62dvh;min-height:320px;font-size:13px;padding:10px 12px 8px}
+  #cmd{font-size:16px}
+  .title p{display:none}
+  .title h1{font-size:15px}
+  .progress{width:60px}
+  .pill{padding:5px 9px;font-size:11px}
+  .modal{padding:20px}
+  .modal h2{font-size:23px}
+  .banner .bstory{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="2.5" width="18" height="19" rx="2.5" stroke="#3ee08f" stroke-width="1.5"/><rect x="6" y="6" width="12" height="2.6" rx="1" fill="#1d3a2b"/><rect x="6" y="10.7" width="12" height="2.6" rx="1" fill="#1d3a2b"/><rect x="6" y="15.4" width="12" height="2.6" rx="1" fill="#1d3a2b"/><circle cx="16" cy="7.3" r=".9" fill="#3ee08f"/><circle cx="16" cy="12" r=".9" fill="#ff6161"/><circle cx="16" cy="16.7" r=".9" fill="#3ee08f"/></svg>
+      </div>
+      <div class="title"><h1>DC NIGHT SHIFT</h1><p>A Linux escape room for data-center engineers</p></div>
+    </div>
+    <div class="hud">
+      <div class="pill"><span class="led" id="led"></span><span id="alerts">0/50 fixed</span><span class="progress"><i id="bar"></i></span></div>
+      <div class="pill" id="clock">03:00</div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="card mission">
+        <div class="lvl-tag"><span id="lvTier" class="tier t-easy">EASY</span><span id="lvTag">INCIDENT 1 / 50</span></div>
+        <h2 id="lvTitle">Loading…</h2>
+        <p class="story" id="lvStory"></p>
+        <div class="objective"><b>OBJECTIVE</b><span id="lvObj"></span></div>
+        <div class="learn" id="lvLearn"></div>
+        <div class="btns">
+          <button class="btn" id="hintBtn">💡 Hint</button>
+          <button class="btn" id="pickBtn">☰ Levels</button>
+          <button class="btn" id="resetBtn">↺ Restart</button>
+        </div>
+      </div>
+      <div class="card levels-card">
+        <ul class="levels" id="levels"></ul>
+      </div>
+    </aside>
+
+    <section class="term">
+      <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="host" id="termHost">ssh</span><span>bash</span></div>
+      <div id="screen">
+        <div id="log"></div>
+        <div class="inline"><span class="prompt" id="prompt"></span><input id="cmd" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal input"></div>
+      </div>
+      <div class="keybar" id="keybar">
+        <button data-k="TAB">Tab</button><button data-k="UP">↑</button><button data-k="DOWN">↓</button>
+        <button data-k="|">|</button><button data-k="-">-</button><button data-k="/">/</button><button data-k="~">~</button><button data-k=".">.</button><button data-k="&gt;">&gt;</button>
+        <button data-k="HINT" class="k-hint">hint</button><button data-k="ENTER" class="k-enter">↵ Enter</button>
+      </div>
+    </section>
+  </main>
+  <footer id="footer"></footer>
+</div>
+
+<div class="overlay" id="intro">
+  <div class="modal">
+    <span class="lvl-tag">03:00 · DATA CENTER · NIGHT SHIFT</span>
+    <h2>You're on the night shift.</h2>
+    <p>50 real incidents are waiting: hidden files, noisy logs, full disks, broken permissions, dead services, failed disks, network outages and more. Fix them with real Linux commands, from trainee to senior engineer.</p>
+    <div class="tiers">
+      <div><b class="ok">Easy</b>16 levels · files, logs, search</div>
+      <div><b style="color:var(--amber)">Intermediate</b>20 levels · permissions, services, processes</div>
+      <div><b style="color:var(--red)">Advanced</b>14 levels · hardware, RAID, network, SELinux</div>
+    </div>
+    <div class="how">
+      <div><span class="num">›</span><span>Type real Linux commands in the terminal. Start with <code>ls</code> and <code>help</code>.</span></div>
+      <div><span class="num">›</span><span>Each fix reveals an access code. Enter it with <code>submit CODE</code>.</span></div>
+      <div><span class="num">›</span><span>Stuck? Type <code>hint</code>. Curious about a command? Try <code>man grep</code>.</span></div>
+    </div>
+    <div class="btns" id="introBtns"></div>
+    <p class="fine">Runs 100% in your browser. Nothing touches a real system. Progress is saved on this device.</p>
+  </div>
+</div>
+
+<div class="overlay" id="pickModal">
+  <div class="modal">
+    <div class="pickhead">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2 style="margin:0;font-size:22px">All incidents</h2>
+        <button class="btn" id="pickClose" style="flex:none;width:auto;padding:8px 14px">Close</button>
+      </div>
+      <p class="fine" style="text-align:left;margin:8px 0 0">Levels unlock in order. The first level of each tier is always open, so you can jump to Intermediate or Advanced.</p>
+    </div>
+    <ul class="levels" id="pickList"></ul>
+  </div>
+</div>
+
+<div class="overlay" id="final">
+  <div class="modal">
+    <span class="lvl-tag">07:00 · SHIFT COMPLETE</span>
+    <h2>All 50 incidents resolved. ✅</h2>
+    <p>From hidden files to degraded RAID arrays — you just did the Linux troubleshooting that data-center and infrastructure engineers do every day.</p>
+    <div class="stats">
+      <div class="stat"><b id="sTime">—</b><span>TIME</span></div>
+      <div class="stat"><b id="sCmds">—</b><span>COMMANDS</span></div>
+      <div class="stat"><b id="sHints">—</b><span>HINTS USED</span></div>
+    </div>
+    <p class="small-h">SKILLS YOU USED</p>
+    <div class="learn" id="sSkills"></div>
+    <div class="btns mt">
+      <button class="btn" id="copyBtn">📋 Copy result</button>
+      <button class="btn primary" id="againBtn">Play again</button>
+    </div>
+  </div>
+</div>
+
+<script src="levels.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>

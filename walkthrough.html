@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC Night Shift — Walkthrough</title>
+<meta name="claude:search" content="A walkthrough and study guide for a 50-level Linux troubleshooting game. Each incident has a hidden step-by-step solution with the commands to type and why they work, a real data-center scenario where the problem happens, and a pro tip. Dark terminal-style page with search and Easy, Intermediate and Advanced filters, like a game strategy guide or Linux cheat sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#070a0e;--panel:#0e141b;--panel2:#131b24;--line:#1f2b38;--ink:#dde6ef;--dim:#8494a5;--green:#3ee08f;--amber:#ffb547;--red:#ff6b6b;--cyan:#5cc8ff;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--sans:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+code{font-family:var(--mono);overflow-wrap:anywhere}
+a{color:var(--cyan)}
+</style>
+</head>
+<body>
+<style>
+.hero{background:radial-gradient(900px 420px at 80% -20%,rgba(62,224,143,.16),transparent 65%),linear-gradient(#0b1219,#070a0e);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.hero .wrap{padding-top:44px;padding-bottom:34px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:34px;align-items:center}
+.kicker{font-family:var(--mono);font-size:13px;color:var(--green)}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:10px 0 14px}
+.lead{color:#b4c1ce;font-size:17px;max-width:60ch;margin:0}
+.warn{margin-top:16px;padding:12px 14px;border-radius:10px;background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.35);color:#ffd9a0;font-size:15px}
+.term{background:#04070a;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.term .bar{display:flex;gap:6px;padding:10px 12px;background:#0a1016;border-bottom:1px solid var(--line)}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:#2a3542}
+.term .bar i:nth-child(1){background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840}
+.term pre{margin:0;padding:16px;font:13.5px/1.6 var(--mono);white-space:pre-wrap;color:#cfe0ee}
+.g{color:var(--green)}.r{color:var(--red)}.a{color:var(--amber)}.d{color:var(--dim)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;color:var(--dim)}
+.stat b{color:var(--ink);font-family:var(--mono);margin-right:4px}
+@media (max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="kicker">DC NIGHT SHIFT · WALKTHROUGH</div>
+      <h1>How to solve all 50 incidents — and where you'll meet them for real.</h1>
+      <p class="lead">For every level: the commands to type, why each one works, the real data-center situation behind it, and a tip that saves you on the job.</p>
+      <div class="warn">⚠ Spoilers are hidden. Try the in-game <code>hint</code> command first, then open a solution only when you're stuck.</div>
+      <div class="stats"><span class="stat"><b>16</b>Easy</span><span class="stat"><b>20</b>Intermediate</span><span class="stat"><b>14</b>Advanced</span><span class="stat"><b>100+</b>commands</span></div>
+    </div>
+    <div class="term" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><pre><span class="g">[tech@dc1-db01 ~]$</span> df -h /
+Filesystem  Size  Used Avail Use% Mounted on
+<span class="r">/dev/sda2    50G   50G  123M 100% /</span>
+<span class="g">[tech@dc1-db01 ~]$</span> du -sh /var/* | sort -h | tail -2
+1.4G    /var/lib
+<span class="a">38G     /var/tmp</span>
+<span class="g">[tech@dc1-db01 ~]$</span> cat /var/tmp/vendor_debug/README.txt
+<span class="d">… INC-4390 is CLOSED. Safe to delete.</span>
+<span class="g">[tech@dc1-db01 ~]$</span> rm /var/tmp/vendor_debug/core.dump.4821
+<span class="g">✔ Disk usage dropped to 25%</span></pre></div>
+  </div>
+</header>
+
+<style>
+.tools{position:static;z-index:5;background:rgba(7,10,14,.93);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tools .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+#q{flex:1 1 260px;font:16px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:44px}
+#q:focus-visible,.chip:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:14px var(--sans);min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#071009;border-color:transparent;font-weight:700}
+.btn{font:14px var(--sans);min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+#count{font-family:var(--mono);font-size:13px;color:var(--dim);width:100%}
+@media (min-width:900px){.tools{position:sticky;top:0}}
+</style>
+<nav class="tools" aria-label="Filter levels">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Search a level or command — e.g. grep, nginx, RAID" aria-label="Search">
+    <div class="chips" role="group" aria-label="Tier">
+      <button class="chip" data-t="all" aria-pressed="true">All</button>
+      <button class="chip" data-t="easy" aria-pressed="false">Easy</button>
+      <button class="chip" data-t="intermediate" aria-pressed="false">Intermediate</button>
+      <button class="chip" data-t="advanced" aria-pressed="false">Advanced</button>
+    </div>
+    <button class="btn" id="all">Show all solutions</button>
+    <div id="count"></div>
+  </div>
+</nav>
+
+<style>
+main .wrap{padding-top:26px;padding-bottom:40px}
+.tierhead{display:flex;align-items:baseline;gap:12px;margin:30px 0 12px;flex-wrap:wrap}
+.tierhead h2{margin:0;font-size:28px}
+.tierhead p{margin:0;color:var(--dim);font-size:15px}
+.lv{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:0 0 14px;border-left:4px solid var(--c)}
+.lv[data-tier=easy]{--c:var(--green)}.lv[data-tier=intermediate]{--c:var(--amber)}.lv[data-tier=advanced]{--c:var(--red)}
+.top{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.num{font-family:var(--mono);font-weight:700;color:var(--c);font-size:15px}
+.lv h3{margin:0;font-size:21px;line-height:1.25}
+.tag{font-family:var(--mono);font-size:12px;color:var(--c);border:1px solid var(--c);border-radius:6px;padding:1px 7px;opacity:.85}
+.obj{margin:8px 0 0;color:#b4c1ce}
+.skills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.skills code{font-size:12.5px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--cyan)}
+details{margin-top:14px}
+summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸';color:var(--c)}
+details[open] summary::before{content:'▾'}
+.steps{list-style:none;margin:16px 0 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;margin:0 0 14px}
+.steps li::before{content:counter(s);font-family:var(--mono);font-size:13px;color:#071009;background:var(--c);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;margin-top:7px}
+.cmd{display:flex;align-items:stretch;background:#04070a;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cmd code{flex:1;padding:9px 12px;font-size:14px;color:#e9f3fb}
+.cmd code::before{content:'$ ';color:var(--green)}
+.cp{flex:none;border:0;border-left:1px solid var(--line);background:#0a1016;color:var(--dim);font:12px var(--mono);padding:0 12px;min-width:56px;cursor:pointer}
+.cp:hover{color:var(--ink)}
+.why{grid-column:2;color:#aab7c4;font-size:15px}
+.box{margin-top:14px;padding:14px 16px;border-radius:12px;font-size:15px}
+.box b{display:block;font-size:13px;font-family:var(--mono);margin-bottom:4px}
+.real{background:rgba(92,200,255,.07);border:1px solid rgba(92,200,255,.25)}.real b{color:var(--cyan)}
+.tip{background:rgba(62,224,143,.06);border:1px solid rgba(62,224,143,.25)}.tip b{color:var(--green)}
+.code{margin-top:12px;font-family:var(--mono);font-size:14px;color:var(--dim)}
+.code span{color:var(--c);font-weight:700}
+.empty{color:var(--dim);text-align:center;padding:40px 0}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:14px;text-align:center;padding:24px 20px 40px}
+</style>
+<main><div class="wrap" id="list"></div></main>
+<footer>DC Night Shift · free &amp; open source · all hosts, people and tickets in the game are fictional. Practise on a lab VM, never on production.</footer>
+
+<script>
+{
+const L = [
+/* ===================== EASY ===================== */
+{t:'easy',n:'The Hidden Ticket',o:'Find the hidden ticket file in your home folder and read the access code.',k:['ls','ls -a','cat'],c:'NIGHT-OWL',s:[
+['ls','Shows normal files only — the ticket is not there.'],
+['cat notes.txt','The note says the ticket was saved as a hidden file.'],
+['ls -a','-a = all. Files starting with a dot (.) are hidden and now appear, including .ticket_INC-4471.'],
+['cat .ticket_INC-4471','Read the ticket. Tip: type cat .t and press Tab to autocomplete.']],
+r:'Config files are hidden on purpose: .bashrc, .ssh/, .env, .kube/. When an app "loses" its settings or SSH keys stop working, the culprit is usually inside a dot-file you never saw with plain ls.',
+p:'Make ls -la a habit: it shows hidden files AND their permissions and owners in one go.'},
+{t:'easy',n:'Find the Rack',o:'Navigate /dc to Hall 2 → row B → rack B07 → U22 and read label.txt.',k:['cd','pwd','ls','cd ..'],c:'ASSET-B07U22',s:[
+['cd /dc/dc1','An absolute path (starts with /) works from anywhere.'],
+['ls','See which halls exist, then go one level deeper each time.'],
+['cd hall2/row-b/b07/u22','Relative path — from where you are now. Tab completes each folder name.'],
+['pwd','Confirms exactly where you are.'],
+['cat label.txt','The asset label with the code.']],
+r:'Real servers are organised the same way: /var/log/<app>/<date>/, /etc/<service>/conf.d/, NFS shares per site/hall. Finding the right file in a deep tree quickly is daily work.',
+p:'cd .. goes up one level, cd - jumps back to the previous folder, cd alone goes home.'},
+{t:'easy',n:'Lost in the Tree',o:'Find where you are, go home and read welcome.txt.',k:['pwd','cd','cd ~'],c:'HOME-SWEET',s:[
+['pwd','You start deep inside /srv/backup/... — always know where you are.'],
+['cd','cd with no argument always returns to your home folder (~).'],
+['cat welcome.txt','Read the note.']],
+r:'Scripts, sudo -i and jump hosts often drop you in an unexpected folder. Running rm *, tar or chmod -R in the wrong folder is one of the most common causes of outages.',
+p:'Before any destructive command, run pwd first. Your prompt shows the folder name too — read it.'},
+{t:'easy',n:'The Last Line',o:'Read the end of ~/handover.log without scrolling 500 lines.',k:['tail','tail -n'],c:'TAIL-END',s:[
+['tail -n 3 ~/handover.log','tail shows the end of a file. Logs always append new lines at the bottom, so the newest events are at the end.']],
+r:'During an incident the first thing you do is tail the log of the broken service. tail -f follows it live while you reproduce the problem.',
+p:'tail -f /var/log/messages in one window while you restart a service in another — you see errors the moment they happen.'},
+{t:'easy',n:'Read the Header',o:'Read only the top of ~/vendor-report.txt.',k:['head','head -n'],c:'HEAD-START',s:[
+['head -n 5 ~/vendor-report.txt','head shows the first lines. Report headers, CSV column names and file "magic" live at the top.']],
+r:'Vendors send long diagnostic bundles; the case number and timestamp are in the header. For CSV exports, head -1 shows the column names before you process the data.',
+p:'Combine them: head -n 20 file | tail -n 5 prints lines 16–20.'},
+{t:'easy',n:'Needle in the Log',o:'Find the line marked ERROR in /var/log/messages.',k:['grep','wc -l'],c:'RED-PSU',s:[
+['wc -l /var/log/messages','3,000 lines — far too many to read by eye.'],
+['grep ERROR /var/log/messages','grep prints only lines containing the pattern. One line: PSU2 failure on B07-U22 with the escalation code.']],
+r:'A red light on the monitoring wall rarely says why. The system log (or iDRAC/BMC log) has the exact component — you need it before calling the vendor or opening a hardware ticket.',
+p:'grep -n adds line numbers; on real systems grep -C 3 shows 3 lines of context around each match.'},
+{t:'easy',n:'Case Matters',o:'Find the critical alert in /var/log/storage.log, whatever the case.',k:['grep -i'],c:'CASE-CLOSED',s:[
+['grep CRITICAL /var/log/storage.log','Nothing! grep is case-sensitive.'],
+['grep -i critical /var/log/storage.log','-i ignores upper/lower case and finds "critical:" in lowercase.']],
+r:'Every vendor logs differently: ERROR, Error, err, crit. Missing an alert because of case is a classic mistake during RCA (root-cause analysis).',
+p:'When hunting, start with grep -i. Use grep -iE "error|fail|crit" to search several words at once.'},
+{t:'easy',n:'Count the Warnings',o:'Count WARN lines in /var/log/monitor.log, submit WARN-<number>.',k:['grep -c','| wc -l'],c:'WARN-37',s:[
+['grep WARN /var/log/monitor.log | head','Look at a few first so you know the format.'],
+['grep -c WARN /var/log/monitor.log','-c counts matching lines → 37.'],
+['grep WARN /var/log/monitor.log | wc -l','Same result with a pipe: grep output goes into wc -l which counts lines.']],
+r:'Shift reports and SLA reviews need numbers: how many alerts, failed logins, disk errors tonight. Counting from logs is faster than any dashboard.',
+p:'grep -c counts LINES, not occurrences. Two WARNs on one line still count as 1.'},
+{t:'easy',n:'Lost RMA Form',o:'Find rma_form.txt anywhere on the system and read it.',k:['find -name','2>/dev/null'],c:'RMA-77231',s:[
+['find / -name rma_form.txt','Searches the whole system — but prints "Permission denied" noise for folders you can\'t read.'],
+['find / -name rma_form.txt 2>/dev/null','2>/dev/null throws away error messages (stream 2) and leaves only results.'],
+['cat /opt/vendor/docs/2026/dec/rma_form.txt','Read the file at the path find printed.']],
+r:'"Where is the config for this app?" — find / -name "*.conf" 2>/dev/null. Locating installers, certificates, or a vendor file someone saved "somewhere" is constant work.',
+p:'Quote wildcards: find / -name "rma*". Without quotes the shell expands * before find sees it.'},
+{t:'easy',n:"What's My IP?",o:"Find this server's IP and submit it.",k:['hostname -I','ip a'],c:'10.20.1.44',s:[
+['hostname -I','Prints the IP addresses of the server.'],
+['ip a','Full detail: look at ens1f0 → the line starting with inet.']],
+r:'Firewall requests, vendor remote sessions, DNS records and monitoring onboarding all start with "what\'s the IP?". Always copy it from the server, not from an old spreadsheet.',
+p:'ip -br a gives a clean one-line-per-interface summary.'},
+{t:'easy',n:'The Biggest Crash',o:'Find the largest file in /var/crash and submit its name.',k:['ls -lh','ls -lS'],c:'vmcore.20261213-0147',s:[
+['ls -lh /var/crash','-l long format, -h human sizes (K, M, G).'],
+['ls -lhS /var/crash','-S sorts by size, biggest first. The top file is the answer.']],
+r:'kdump writes kernel crash dumps to /var/crash. Vendors ask for the complete one — and these files quietly fill the disk if nobody cleans them up.',
+p:'ls -lhS | head -5 → quick top 5 biggest files in any folder.'},
+{t:'easy',n:'Report Folder',o:'Create ~/reports/2026/12 and an empty shift-notes.txt inside.',k:['mkdir -p','touch'],c:'MKDIR-OK',s:[
+['mkdir ~/reports/2026/12','Fails: the parent folders don\'t exist yet.'],
+['mkdir -p ~/reports/2026/12','-p creates every missing parent and does not complain if it already exists.'],
+['touch ~/reports/2026/12/shift-notes.txt','touch creates an empty file.']],
+r:'Backups, logs and reports organised by year/month are easy to find and easy to clean up with a retention script.',
+p:'mkdir -p is safe in scripts — run it every time without errors.'},
+{t:'easy',n:'Backup Before You Touch',o:'Copy /etc/ssh/sshd_config to ~/sshd_config.bak.',k:['cp'],c:'COPY-SAFE',s:[
+['cp /etc/ssh/sshd_config ~/sshd_config.bak','cp SOURCE DESTINATION. Now you have a rollback copy.'],
+['ls -l ~','Verify the copy exists.']],
+r:'Change management rule #1: before editing any config (sshd, nginx, network, fstab) keep a copy. A broken sshd_config can lock everyone out of a remote server.',
+p:'Add the date: cp file file.$(date +%F). On real systems the shortcut cp file{,.bak} also works.'},
+{t:'easy',n:'Typo in the Name',o:'Rename invntory-DC1.csv to inventory-DC1.csv.',k:['mv'],c:'MOVE-IT',s:[
+['mv ~/reports/invntory-DC1.csv ~/reports/inventory-DC1.csv','In Linux, renaming IS moving. mv OLD NEW.'],
+['ls ~/reports','Check the new name.']],
+r:'Automation expects exact file names. One typo and an import, backup job or monitoring check silently fails every hour.',
+p:'Linux is case-sensitive: Report.csv and report.csv are two different files.'},
+{t:'easy',n:'How Long Up?',o:'Find how many days the server has been up, submit UP-<days>.',k:['uptime'],c:'UP-127',s:[
+['uptime','Prints current time, "up X days", users and load average.']],
+r:'Auditors and patch managers ask this: a server up 400 days is running an old, unpatched kernel. A server up 0 days had an unplanned reboot — investigate.',
+p:'last reboot shows the full reboot history.'},
+{t:'easy',n:'Alert Pile-Up',o:'Count files in /var/spool/alerts, submit FILES-<number>.',k:['ls','| wc -l','pipes'],c:'FILES-23',s:[
+['ls /var/spool/alerts | wc -l','The pipe | sends ls output into wc -l, which counts lines = files.']],
+r:'Mail queues, print spools, upload folders: a growing pile of files means a consumer process is stuck. Counting them is the first health check.',
+p:'find DIR -type f | wc -l also counts files in sub-folders.'},
+/* ===================== INTERMEDIATE ===================== */
+{t:'intermediate',n:'The Locked Script',o:"Fix ~/scripts/backup.sh so it runs as ./backup.sh.",k:['ls -l','chmod +x','./script'],c:'EXEC-OK',s:[
+['cd ~/scripts','Go to the script folder.'],
+['ls -l','-rw-r--r-- → no x (execute) bit anywhere.'],
+['./backup.sh','Permission denied — exactly what cron saw.'],
+['chmod +x backup.sh','Adds execute permission.'],
+['./backup.sh','Runs. (bash backup.sh would also work, but cron calls ./backup.sh, so the permission must be fixed.)']],
+r:'Scripts copied from Windows, USB sticks, email or some SCP/zip tools lose their execute bit. The cron job then fails every night without anyone noticing.',
+p:'Read permissions as three groups: owner | group | others → rwx r-x r-x = 755.'},
+{t:'intermediate',n:'Key Too Open',o:'Make SSH accept your key and log in to dc1-stor01.',k:['ssh','chmod 600'],c:'KEY-LOCKED',s:[
+['ssh tech@dc1-stor01','"UNPROTECTED PRIVATE KEY FILE! Permissions 0644 are too open."'],
+['ls -l ~/.ssh','id_rsa is readable by everyone.'],
+['chmod 600 ~/.ssh/id_rsa','Only the owner can read/write it now.'],
+['ssh tech@dc1-stor01','Works.']],
+r:'SSH refuses private keys others can read — it is a security feature. Happens after copying keys between machines, restoring from backup, or a colleague running chmod -R 755 on a home folder.',
+p:'Correct set: ~/.ssh 700, id_rsa 600, id_rsa.pub 644, authorized_keys 600.'},
+{t:'intermediate',n:'Not Your File',o:'Make tech:tech the owner of ~/reports/shift-report.txt.',k:['ls -l','sudo chown'],c:'CHOWN-OK',s:[
+['ls -l ~/reports','Third column shows owner = root.'],
+['chown tech:tech ~/reports/shift-report.txt','Operation not permitted — only root can give files away.'],
+['sudo chown tech:tech ~/reports/shift-report.txt','USER:GROUP. Now the file is yours.']],
+r:'A root cron job or sudo command creates a file in an app folder; the app (running as its own user) can no longer write to it and crashes with "Permission denied".',
+p:'chown -R fixes a whole folder — but double-check the path first; chown -R on / is a disaster.'},
+{t:'intermediate',n:'The Dead Web Server',o:'Find why nginx is down and bring it back.',k:['systemctl status','journalctl -u','sudo systemctl start','curl'],c:'GREEN-WEB',s:[
+['systemctl status nginx','inactive (dead) — not crashed, it was stopped.'],
+['journalctl -u nginx','Shows user omar ran systemctl stop nginx at 01:12.'],
+['cat ~/maintenance.txt','Maintenance finished; nobody started it again.'],
+['sudo systemctl start nginx','Starting services needs root. No output = success.'],
+['curl localhost','Prove it works: the page loads.']],
+r:'The most common "outage" after a maintenance window: the engineer forgot to start the service again. Always end a change with a verification step.',
+p:'Never trust "it started" — always verify with status AND a real request (curl, ping, login).'},
+{t:'intermediate',n:'Survive the Reboot',o:'Make node_exporter start automatically at boot.',k:['systemctl is-enabled','systemctl enable'],c:'ENABLE-ME',s:[
+['systemctl status node_exporter','Loaded: …; disabled — running now, but not at boot.'],
+['sudo systemctl enable node_exporter','Creates the boot-time link.'],
+['systemctl is-enabled node_exporter','enabled ✔']],
+r:'Someone started an agent by hand to fix monitoring. Next patch reboot, the server disappears from monitoring for hours.',
+p:'sudo systemctl enable --now NAME = enable + start in one command.'},
+{t:'intermediate',n:'Disk Full',o:'Find what is eating the disk, check it is safe, remove it.',k:['df -h','du -sh','find -size','file','rm'],c:'CLEAN-DISK',s:[
+['df -h','/ is at 100%.'],
+['du -sh /var/* /home/*','/var/tmp is huge (~38G). Drill in: du -sh /var/tmp/*'],
+['find / -size +1G 2>/dev/null','Three big files: a core dump, an ISO and the live database.'],
+['cat /var/tmp/vendor_debug/README.txt','Ticket closed, dump uploaded → safe to delete. (~/iso/README.txt says DO NOT DELETE.)'],
+['rm /var/tmp/vendor_debug/core.dump.4821','Delete only the confirmed file.'],
+['df -h','Back to ~25%.']],
+r:'Database servers stop writing at 100% disk. Usual suspects: core dumps, forgotten ISOs, old backups in /tmp, runaway logs. The danger is deleting the wrong big file — like live database files.',
+p:'Never rm a file in /var/lib/mysql or /var/lib/pgsql. If a big file is still open by a process, deleting it frees nothing — see level 35.'},
+{t:'intermediate',n:'Runaway Process',o:'Find the CPU hog, confirm it is safe, kill it.',k:['top','ps aux','sensors','sudo kill'],c:'COOL-CPU',s:[
+['top','stress_test (PID 4821) at ~100% CPU, owned by user vendor.'],
+['sensors','CPU at 94°C — alarm.'],
+['cat ~/handover.txt','Burn-in test passed yesterday; safe to stop. Nothing else.'],
+['sudo kill 4821','Another user\'s process needs sudo. Plain kill sends SIGTERM (polite stop).'],
+['sensors','Back to normal temperature.']],
+r:'Burn-in tests after hardware replacement, stuck backup jobs, runaway scripts, even crypto-miners. High CPU = high temperature = fan alarms and throttled production workloads.',
+p:'Always kill (SIGTERM) first; kill -9 only if it ignores you — -9 gives the program no chance to clean up.'},
+{t:'intermediate',n:'Memory Hog',o:'Find the process using the most memory and stop it.',k:['free -h','ps aux --sort=-%mem','kill'],c:'MEM-FREE',s:[
+['free -h','Look at "available" — almost nothing left, swap in use.'],
+['ps aux --sort=-%mem | head -5','Sorted by memory: a java test job (PID 6633) at 78%.'],
+['kill 6633','It is your own process, so no sudo needed.'],
+['free -h','Memory available again.']],
+r:'Memory leaks and forgotten test jobs push servers into swap (very slow) and finally the OOM-killer, which may kill your database instead of the leaky process.',
+p:'dmesg | grep -i oom shows if the kernel already killed something.'},
+{t:'intermediate',n:'Why Did It Crash?',o:'Read inventory-api logs and find the escalation reference.',k:['systemctl --failed','journalctl -u'],c:'DBA-7731',s:[
+['systemctl --failed','Lists every failed service.'],
+['systemctl status inventory-api','Shows the last few log lines.'],
+['journalctl -u inventory-api | grep -i fatal','The real cause: DB password expired → escalate to DBA with the reference.']],
+r:'Restarting a crashing service 10 times fixes nothing if the cause is outside the server (expired password, DB down, full disk elsewhere). Read the log, then route the ticket to the right team.',
+p:'journalctl -xeu NAME jumps to the end with extra explanations.'},
+{t:'intermediate',n:"Append, Don't Overwrite",o:'Add a line with "B07 PSU replaced" to the END of ~/shiftlog.txt.',k:['echo','>>','> vs >>'],c:'APPEND-OK',s:[
+['cat ~/shiftlog.txt','See the existing lines.'],
+['echo "03:10  B07 PSU replaced" >> ~/shiftlog.txt','>> appends. A single > would REPLACE the whole file.'],
+['cat ~/shiftlog.txt','History intact, new line at the bottom.']],
+r:'One missing > has wiped countless config files, crontabs and logs in production. echo "x" > /etc/fstab = unbootable server.',
+p:'set -o noclobber in your shell makes > refuse to overwrite existing files.'},
+{t:'intermediate',n:'Name Not Known',o:'Add "10.20.0.5 dc1-ntp01" to /etc/hosts, then ping it.',k:['/etc/hosts','sudo tee -a','getent'],c:'HOSTS-OK',s:[
+['ping dc1-ntp01','Name or service not known — DNS is down.'],
+['sudo echo "10.20.0.5 dc1-ntp01" >> /etc/hosts','Fails! The >> is done by YOUR shell, not by sudo.'],
+['echo "10.20.0.5 dc1-ntp01" | sudo tee -a /etc/hosts','tee runs as root and -a appends. This is the correct way.'],
+['getent hosts dc1-ntp01','Resolves like the system does.'],
+['ping dc1-ntp01','Works.']],
+r:'During DNS outages or migrations, a temporary /etc/hosts entry keeps critical services (NTP, LDAP, storage) reachable.',
+p:'Remove the temporary entry once DNS is back — forgotten hosts entries cause weird problems months later.'},
+{t:'intermediate',n:'Who Is Knocking?',o:'Find the IP with the most "Failed password" lines in /var/log/secure.',k:['sudo grep','awk','sort','uniq -c','sort -rn'],c:'185.220.101.47',s:[
+['sudo grep "Failed password" /var/log/secure | head -3','The file is root-only. Look at the format: the IP is the 11th word.'],
+['sudo grep "Failed password" /var/log/secure | awk \'{print $11}\' | head','awk prints only field 11 = the IP.'],
+["sudo grep \"Failed password\" /var/log/secure | awk '{print $11}' | sort | uniq -c | sort -rn | head -3",'sort groups identical IPs, uniq -c counts them, sort -rn puts the biggest number first → 57 × 185.220.101.47.']],
+r:'Internet-facing bastion hosts get brute-forced constantly. Security teams need the top offenders to block at the firewall or add to fail2ban.',
+p:'grep | awk | sort | uniq -c | sort -rn | head is the most useful pipeline in Linux — top IPs, top errors, top users.'},
+{t:'intermediate',n:'Port 80 Is Busy',o:'Find what holds port 80, stop it, start nginx.',k:['ss -tulnp','lsof -i','kill'],c:'PORT-FREE',s:[
+['sudo systemctl start nginx','Fails.'],
+['journalctl -u nginx','bind() to 0.0.0.0:80 failed (Address already in use).'],
+['sudo ss -tulnp','python3 (PID 7781) is LISTENing on :80. sudo is needed to see other users\' process names.'],
+['sudo kill 7781','Stop the leftover test web server.'],
+['sudo systemctl start nginx','Now it can bind to port 80.'],
+['curl localhost','Verify.']],
+r:'Two web servers installed (Apache + nginx), a Docker container publishing :80, or a quick python -m http.server someone forgot. Only one process can own a port.',
+p:'sudo ss -tulnp | grep :80 or sudo lsof -i :80 answers "who owns this port?" instantly.'},
+{t:'intermediate',n:'One Typo Away',o:'Fix the typo in nginx.conf with sed, test, start nginx.',k:['nginx -t','sed -i'],c:'SED-FIXED',s:[
+['sudo nginx -t','unknown directive "listn" in /etc/nginx/nginx.conf:11'],
+["sudo sed -i 's/listn/listen/' /etc/nginx/nginx.conf",'s/old/new/ replaces text; -i edits the file in place. Root-owned file → sudo.'],
+['sudo nginx -t','syntax is ok · test is successful'],
+['sudo systemctl start nginx','Running.']],
+r:'A one-letter typo in a config file takes the whole site down on restart. On servers without an editor (or over a slow console), sed is the fastest fix.',
+p:'ALWAYS run nginx -t (or apachectl configtest, sshd -t) before restarting. sed -i.bak keeps a backup copy.'},
+{t:'intermediate',n:'The Midnight Deleter',o:'Remove ONLY the cron job that deletes reports. Keep the backup job.',k:['crontab -l','grep -v','crontab -'],c:'CRON-CLEAN',s:[
+['crontab -l','Two jobs: the nightly backup and "* * * * * rm -f /data/reports/*.csv".'],
+['crontab -l | grep -v reports | crontab -','grep -v prints every line EXCEPT matches; crontab - installs that as the new crontab.'],
+['crontab -l','Backup job still there, deleter gone.']],
+r:'Forgotten "temporary" test jobs delete data for weeks. And crontab -r (r is next to e on the keyboard!) wipes ALL jobs with no confirmation.',
+p:'Before touching cron: crontab -l > ~/cron.backup. Restore with crontab ~/cron.backup.'},
+{t:'intermediate',n:'New Colleague',o:'Create user faisal with a home folder, in wheel, with a password.',k:['useradd -m -G','passwd','id'],c:'WELCOME-FAISAL',s:[
+['sudo useradd -m -G wheel faisal','-m creates /home/faisal, -G wheel adds sudo rights (RHEL).'],
+['sudo passwd faisal','Set the password.'],
+['id faisal','Confirm uid and groups include wheel.']],
+r:'Onboarding and offboarding accounts on jump hosts is routine. On RHEL the sudo group is wheel; on Ubuntu it is sudo.',
+p:'sudo chage -d 0 faisal forces a password change at first login.'},
+{t:'intermediate',n:'Who Pulled the Plug?',o:'Find who was logged in right before the 01:47 reboot.',k:['last','last reboot'],c:'KHALID',s:[
+['uptime','Up 0 days — a recent reboot.'],
+['last reboot','Reboot at Mon Dec 14 01:47.'],
+['last','Newest first. The session just below the reboot line, 01:31–01:46 on pts/1, is khalid.']],
+r:'Unplanned reboot with no change ticket → management wants an RCA. Login history plus /var/log/secure (sudo reboot lines) tell the story.',
+p:'last -x also shows shutdowns; journalctl --list-boots lists every boot with timestamps.'},
+{t:'intermediate',n:'The Log That Ate the Disk',o:'Free space without deleting the open log file.',k:['lsof','truncate -s 0'],c:'TRUNC-OK',s:[
+['df -h','Disk full.'],
+['sudo du -sh /var/log/*','/var/log/app is 47G.'],
+['sudo lsof /var/log/app/debug.log','PID 5512 still has the file open.'],
+['sudo truncate -s 0 /var/log/app/debug.log','Empties the file in place — the app keeps writing, space is freed immediately.'],
+['df -h','Back to normal.']],
+r:'If you rm a file a process still has open, the space is NOT freed until the process restarts — df stays at 100% and everyone is confused. Very common with debug logging left on.',
+p:'sudo lsof +L1 lists deleted-but-open files. Long-term fix: turn debug off and configure logrotate.'},
+{t:'intermediate',n:'Pointing Nowhere',o:'Point /opt/app/current to releases/v2.4 and start inventory-web.',k:['ls -l','ln -sfn'],c:'LINK-OK',s:[
+['ls -l /opt/app','current -> releases/v2.3'],
+['ls /opt/app/releases','v2.3 is gone, v2.4 exists → the link is broken.'],
+['sudo ln -sfn /opt/app/releases/v2.4 /opt/app/current','-s symbolic, -f replace existing, -n treat the old link as a file (important for folder links).'],
+['sudo systemctl start inventory-web','Starts now.']],
+r:'Many deploy tools switch releases by moving a "current" symlink. Rollback = point it back. A cleanup script that deletes the active release breaks the app.',
+p:'Without -n, ln -sf on a folder link creates a NEW link inside the old target folder instead of replacing it.'},
+{t:'intermediate',n:'Send Logs to the Vendor',o:'Create ~/app-logs.tar.gz with /var/log/app.',k:['tar -czf','tar -tzf'],c:'TAR-OK',s:[
+['tar -czf ~/app-logs.tar.gz /var/log/app','c = create, z = gzip, f = file name.'],
+['tar -tzf ~/app-logs.tar.gz','t = list contents — always verify before uploading.']],
+r:'Every vendor support case asks for a log bundle. On RHEL, sos report collects everything automatically for Red Hat support.',
+p:'Extract with tar -xzf FILE -C /target/folder. Remember: c create, x extract, t list.'},
+/* ===================== ADVANCED ===================== */
+{t:'advanced',n:'Silent Fan',o:'Use the BMC to find which fan failed.',k:['ipmitool sel list','ipmitool sensor'],c:'FAN5',s:[
+['sudo ipmitool sel list','The BMC hardware event log: "Fan Lower Critical going low", "Fan redundancy lost".'],
+['sudo ipmitool sensor | grep -i fan','FAN5 reads 0 RPM with status cr (critical).']],
+r:'Amber LED on the front panel, OS looks fine. The BMC (iDRAC on Dell, iLO on HPE) sees hardware the OS doesn\'t. A dead fan → hot-swap replacement before other components overheat.',
+p:'Same data via the iDRAC web UI or racadm. Check the SEL before AND after any hardware swap.'},
+{t:'advanced',n:'The Service Tag',o:'Read the system serial number from firmware.',k:['dmidecode -s','ipmitool fru'],c:'7QJX9W3',s:[
+['sudo dmidecode -t system','Manufacturer, model and serial from the BIOS DMI tables.'],
+['sudo dmidecode -s system-serial-number','Just the serial (the Dell service tag).']],
+r:'Vendors need the service tag for warranty checks and parts dispatch. Stickers fade or are on the back of a server deep in a rack.',
+p:'Also: sudo ipmitool fru, or racadm getsvctag on Dell.'},
+{t:'advanced',n:'RAID Degraded',o:'Find the failed disk in /dev/md0 and submit its serial.',k:['/proc/mdstat','mdadm --detail','smartctl -i'],c:'WD-WX32D81EKP7N',s:[
+['cat /proc/mdstat','[U_] = one mirror missing; sdb1[1](F) is marked Failed.'],
+['sudo mdadm --detail /dev/md0','sdb1 → faulty.'],
+['sudo smartctl -i /dev/sdb','Model and Serial Number of the physical disk.']],
+r:'In a degraded RAID-1 you have ZERO redundancy. Pulling the wrong (healthy) disk = total data loss. Matching the serial on the drive label is mandatory before hot-swap.',
+p:'Blink the drive LED (iDRAC or ledctl) to locate it. After the swap: mdadm --add /dev/md0 /dev/sdb1 and watch /proc/mdstat rebuild.'},
+{t:'advanced',n:'The Quiet Dying Disk',o:'Find the disk with high Reallocated_Sector_Ct.',k:['lsblk','smartctl -A'],c:'SDC',s:[
+['lsblk','Four disks: sda, sdb, sdc, sdd.'],
+['sudo smartctl -H /dev/sdc','PASSED — the summary hides the problem.'],
+['sudo smartctl -A /dev/sdc','Reallocated_Sector_Ct = 1240, Current_Pending_Sector = 88 → dying.']],
+r:'SMART "PASSED" only means thresholds aren\'t crossed yet. Rising reallocated/pending sectors predict failure — replace proactively during a maintenance window, not at 3 AM.',
+p:'Healthy disks show 0 (or tiny, stable numbers). Enable smartd to alert you automatically.'},
+{t:'advanced',n:'Half a Bond',o:'Bring ens1f1 back up and confirm link.',k:['ip -br link','ip link set up','ethtool'],c:'LINK-UP',s:[
+['ip -br link','ens1f1 is DOWN.'],
+['sudo ip link set ens1f1 up','Bring the interface up (needs root).'],
+['ethtool ens1f1','Speed 25000Mb/s, Link detected: yes.']],
+r:'After switch maintenance, one leg of a bond stays down. Traffic still flows over the other link, so nobody notices — until that link fails too.',
+p:'On real bonds check cat /proc/net/bonding/bond0. Make changes persistent with nmcli, not only ip link.'},
+{t:'advanced',n:'Slow Lane',o:'Find the interface at the wrong speed.',k:['ethtool','ethtool -S'],c:'ENS2F0',s:[
+['ip -br link','Four ports: ens1f0, ens1f1, ens2f0, ens2f1.'],
+['ethtool ens2f0','Speed: 1000Mb/s instead of 25000.'],
+['ethtool -S ens2f0','rx_crc_errors in the hundreds of thousands → bad cable/optic.']],
+r:'A damaged DAC cable, dirty fibre or wrong transceiver negotiates down to 1G. Backups suddenly take 25× longer and nobody knows why.',
+p:'Check both ends: server ethtool AND switch port counters. Reseat, clean or replace the cable/optic.'},
+{t:'advanced',n:'No Way Out',o:'Restore the default route via 10.20.3.1.',k:['ip route','ip route add default','ping'],c:'ROUTE-OK',s:[
+['ping 10.20.3.1','Works — same subnet.'],
+['ping 10.20.0.5','Network is unreachable — different subnet.'],
+['ip route','No "default via …" line.'],
+['sudo ip route add default via 10.20.3.1 dev ens1f0','Add the gateway.'],
+['ping 10.20.0.5','Works.']],
+r:'Without a default gateway a server can only talk to its own subnet: NTP, DNS, monitoring and patching all fail. Classic after a bad network config change.',
+p:'ip route add is temporary (lost on reboot). Persist it: nmcli con mod <conn> ipv4.gateway 10.20.3.1 && nmcli con up <conn>.'},
+{t:'advanced',n:'Time Is Wrong',o:'Turn time sync back on, permanently.',k:['timedatectl','chronyd','enable --now'],c:'TIME-SYNC',s:[
+['timedatectl','System clock synchronized: no · NTP service: inactive.'],
+['systemctl status chronyd','Dead and disabled.'],
+['sudo systemctl enable --now chronyd','Start now AND at every boot.'],
+['timedatectl','synchronized: yes.']],
+r:'Kerberos/Active Directory allow only ~5 minutes of clock skew; TLS certificates look "not yet valid"; logs across servers can\'t be correlated. Time matters.',
+p:'chronyc sources and chronyc tracking show which NTP server is used and the current offset.'},
+{t:'advanced',n:'Blocked at the Door',o:'Allow HTTP in firewalld, runtime AND permanent.',k:['firewall-cmd --list-all','--permanent','--reload'],c:'FW-OPEN',s:[
+['curl localhost','Works locally — so nginx is fine.'],
+['sudo firewall-cmd --list-all','services: ssh … no http.'],
+['sudo firewall-cmd --add-service=http --permanent','Saved to the permanent config.'],
+['sudo firewall-cmd --reload','Loads the permanent config into the running firewall.']],
+r:'"It works on the server but not from my laptop" → almost always a firewall. Rules added without --permanent vanish on the next reload or reboot.',
+p:'Runtime = now, permanent = after reboot. Either add both, or add --permanent and then --reload.'},
+{t:'advanced',n:'403 Forbidden',o:'Fix the SELinux labels so the page loads. Keep SELinux on.',k:['getenforce','ls -Z','restorecon -Rv'],c:'SE-LABEL',s:[
+['curl localhost','403 Forbidden.'],
+['getenforce','Enforcing.'],
+['ls -Z /usr/share/nginx/html','index.html has label user_home_t — it was MOVED from a home folder.'],
+['sudo restorecon -Rv /usr/share/nginx/html','Resets labels to the correct httpd_sys_content_t.'],
+['curl localhost','Page loads.']],
+r:'mv keeps a file\'s old SELinux label; cp gives it the label of the new folder. Developers moving files into web roots trigger this constantly.',
+p:'setenforce 0 is NOT a fix — security audits flag it. Use ausearch -m avc -ts recent to see denials.'},
+{t:'advanced',n:'Memory Errors',o:'Find which DIMM slot reports errors.',k:['dmesg','EDAC','dmidecode -t memory'],c:'DIMM-B2',s:[
+['dmesg | grep -i error','EDAC lines: CE (correctable) then UE (uncorrectable) errors on … (DIMM_B2).'],
+['sudo dmidecode -t memory | grep Locator','Confirms the slot names on this board.']],
+r:'Correctable ECC errors increasing over days are the warning; an uncorrectable error crashes the server. Replace the DIMM before it takes production down.',
+p:'Cross-check with the BMC SEL (ipmitool sel list) — the vendor will ask for both.'},
+{t:'advanced',n:'Where Did /data Go?',o:'Mount the backup disk on /data.',k:['lsblk','mount','/etc/fstab','df -h'],c:'MOUNT-OK',s:[
+['lsblk','sdb1 (1.8T) has no mount point.'],
+['cat /etc/fstab','The entry for /dev/sdb1 /data exists.'],
+['sudo mount /dev/sdb1 /data','Mount it (sudo mount -a mounts everything in fstab).'],
+['df -h','/data now shows 1.8T.']],
+r:'After a reboot a disk fails to mount (slow storage, typo in fstab) and the application happily writes into the empty folder on the small root disk — filling it up.',
+p:'findmnt /data or mountpoint /data checks it. Use UUIDs and the nofail option in fstab so a missing disk doesn\'t block boot.'},
+{t:'advanced',n:'Restore from Backup',o:'Restore nginx.conf from the newest backup and start nginx.',k:['ls -l','cp','nginx -t'],c:'RESTORED',s:[
+['ls -l /etc/nginx','nginx.conf is 0 bytes.'],
+['ls -l /backup/nginx','Backups from 11 and 13 Dec.'],
+['sudo cp /backup/nginx/nginx.conf.2026-12-13 /etc/nginx/nginx.conf','Restore the newest one.'],
+['sudo nginx -t','Test before starting.'],
+['sudo systemctl start nginx','Back online.']],
+r:'A buggy automation run (Ansible, a script) empties or overwrites configs on many servers at once. Good backups turn a disaster into a 2-minute fix.',
+p:'Keep /etc under version control (etckeeper or git) and you can see exactly what changed.'},
+{t:'advanced',n:'The Perfect Storm',o:'Free the disk, fix nginx.conf, start nginx, open HTTP permanently.',k:['df -h','truncate','nginx -t','sed -i','systemctl','firewall-cmd'],c:'SENIOR-ENGINEER',s:[
+['df -h','100% full.'],
+['sudo du -sh /var/log/*','/var/log/nginx is huge (debug.log).'],
+['sudo truncate -s 0 /var/log/nginx/debug.log','Free the space safely.'],
+['sudo nginx -t','directive "root" is not terminated by ";"'],
+["sudo sed -i 's|nginx/html$|nginx/html;|' /etc/nginx/nginx.conf",'Add the missing ; ( | is used as the sed separator because the text contains / ).'],
+['sudo systemctl start nginx','Running.'],
+['sudo firewall-cmd --add-service=http --permanent','Allow HTTP…'],
+['sudo firewall-cmd --reload','…and apply it.']],
+r:'Real incidents rarely have one cause. Work in order: resources (disk/memory) → config → service → network, verifying after each step.',
+p:'Write a short postmortem afterwards: what broke, why, how you fixed it, and how to prevent it. That is what separates engineers from seniors.'}
+];
+const NUM = { easy: 0, intermediate: 16, advanced: 36 };
+const TIER = { easy: ['Easy · Trainee', 'Files, logs and searching'], intermediate: ['Intermediate · Engineer', 'Permissions, services, processes and text tools'], advanced: ['Advanced · Senior', 'Hardware, storage, networking and security'] };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+L.forEach((x, i) => { x.i = i + 1; x.blob = (x.n + ' ' + x.o + ' ' + x.k.join(' ') + ' ' + x.s.map(s => s[0]).join(' ')).toLowerCase(); });
+let tier = 'all', q = '', openAll = false;
+const list = document.getElementById('list');
+function render() {
+  const rows = L.filter(x => (tier === 'all' || x.t === tier) && (!q || x.blob.includes(q)));
+  let last = null, html = '';
+  for (const x of rows) {
+    if (x.t !== last) { last = x.t; html += `<div class="tierhead"><h2>${TIER[x.t][0]}</h2><p>${TIER[x.t][1]}</p></div>`; }
+    html += `<article class="lv" data-tier="${x.t}" id="level-${x.i}">
+      <div class="top"><span class="num">#${String(x.i).padStart(2, '0')}</span><h3>${esc(x.n)}</h3><span class="tag">${x.t}</span></div>
+      <p class="obj">${esc(x.o)}</p>
+      <div class="skills">${x.k.map(k => `<code>${esc(k)}</code>`).join('')}</div>
+      <details${openAll ? ' open' : ''}><summary>Show solution</summary>
+        <ol class="steps">${x.s.map(([c, w]) => `<li><div class="cmd"><code>${esc(c)}</code><button class="cp" data-c="${esc(c)}">copy</button></div><div class="why">${esc(w)}</div></li>`).join('')}</ol>
+        <div class="code">Then: <span>submit ${esc(x.c)}</span></div>
+        <div class="box real"><b>WHERE YOU'LL SEE THIS FOR REAL</b>${esc(x.r)}</div>
+        <div class="box tip"><b>PRO TIP</b>${esc(x.p)}</div>
+      </details></article>`;
+  }
+  list.innerHTML = html || '<p class="empty">No level matches that search.</p>';
+  document.getElementById('count').textContent = `${rows.length} of ${L.length} incidents`;
+}
+document.getElementById('q').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); render(); });
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { tier = b.dataset.t; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); render(); }));
+document.getElementById('all').addEventListener('click', e => { openAll = !openAll; e.target.textContent = openAll ? 'Hide all solutions' : 'Show all solutions'; document.querySelectorAll('details').forEach(d => d.open = openAll); });
+list.addEventListener('click', e => {
+  const b = e.target.closest('.cp'); if (!b) return;
+  try { navigator.clipboard.writeText(b.dataset.c).then(() => { b.textContent = 'copied'; setTimeout(() => b.textContent = 'copy', 1200); }, () => { b.textContent = 'n/a'; }); } catch (err) { b.textContent = 'n/a'; }
+});
+render();
+if (location.hash && /^#level-\d+$/.test(location.hash)) { const el = document.querySelector(location.hash); if (el) { el.querySelector('details').open = true; el.scrollIntoView(); } }
+}
+</script>
+</body>
+</html>
