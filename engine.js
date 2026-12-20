@@ -6,9 +6,7 @@
 
 /* ====== EDIT THESE ====== */
 const AUTHOR = 'Shah Pasha Quadri';
-const GITHUB_URL = ''; // e.g. 'https://github.com/your-username/dc-night-shift'
-/* ======================== */
-
+const GITHUB_URL = 'https://github.com/shah-pasha/dc-night-shift';
 const LEVELS = (window.DCNS_LEVELS || []).filter(Boolean);
 const TIERS = {
   easy: { name: 'EASY', cls: 't-easy', label: 'Easy · Trainee' },
