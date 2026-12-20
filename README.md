@@ -4,7 +4,7 @@
 
 ![DC Night Shift screenshot](docs/screenshot.png)
 
-▶ **Play it here:** `https://<your-username>.github.io/dc-night-shift/`
+▶ **Play it here:** `https://shah-pasha.github.io/dc-night-shift`
 
 It's 03:00 and you're the only engineer on the night shift. Servers are throwing alerts. You type **real Linux commands** into a realistic terminal to find hidden files, search logs, free full disks, fix permissions, restart services, read hardware health, repair networking and more. Every fix reveals an access code — `submit` it to move on.
 
